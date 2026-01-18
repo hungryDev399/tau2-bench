@@ -24,6 +24,8 @@ class ConsoleDisplay:
 
     @classmethod
     def display_run_config(cls, config: RunConfig):
+        import os
+        
         # Create layout
         layout = Layout()
 
@@ -37,14 +39,27 @@ class ConsoleDisplay:
             Layout(name="settings", ratio=1),
         )
 
+        # Build header content
+        header_lines = [
+            f"[white]Domain:[/] {config.domain}",
+            f"[white]Task Set:[/] {config.task_set_name if config.task_set_name else 'Default'}",
+            f"[white]Task IDs:[/] {', '.join(map(str, config.task_ids)) if config.task_ids else 'All'}",
+            f"[white]Number of trials:[/] {config.num_trials}",
+            f"[white]Max steps:[/] {config.max_steps}",
+            f"[white]Max errors:[/] {config.max_errors}",
+        ]
+        
+        # Add vague percentage info for airline domain
+        if config.domain == "airline":
+            vague_pct = float(os.environ.get('AIRLINE_VAGUE_PERCENTAGE', '0.0'))
+            if vague_pct > 0:
+                header_lines.append(f"[white]Vague Tool Descriptions:[/] [yellow]{vague_pct*100:.0f}% of tools[/]")
+            else:
+                header_lines.append(f"[white]Vague Tool Descriptions:[/] [green]Disabled[/]")
+        
         # Create content for each section
         header_content = Panel(
-            f"[white]Domain:[/] {config.domain}\n"
-            f"[white]Task Set:[/] {config.task_set_name if config.task_set_name else 'Default'}\n"
-            f"[white]Task IDs:[/] {', '.join(map(str, config.task_ids)) if config.task_ids else 'All'}\n"
-            f"[white]Number of trials:[/] {config.num_trials}\n"
-            f"[white]Max steps:[/] {config.max_steps}\n"
-            f"[white]Max errors:[/] {config.max_errors}",
+            "\n".join(header_lines),
             title="[bold blue]Simulation Configuration",
             border_style="blue",
         )

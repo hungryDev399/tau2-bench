@@ -1,0 +1,58 @@
+{
+  "book_reservation": {
+    "short": "Arrange a travel accommodation entry.",
+    "long": "user_id: Identifier for the individual initiating the arrangement.\norigin: Starting location code.\ndestination: Ending location code.\nflight_type: Category of journey.\ncabin: Seating area classification.\nflights: Collection of travel segment data.\npassengers: Collection of traveler information.\npayment_methods: Collection of financial transaction methods.\ntotal_baggages: Complete count of luggage items.\nnonfree_baggages: Count of chargeable luggage items.\ninsurance: Coverage option selection."
+  },
+  "calculate": {
+    "short": "Process a numeric formula.",
+    "long": "expression: The numeric formula to process. May include digits, basic operators, grouping symbols, and whitespace.\n\nProvides: The computed value.\n\nMay fail: When the formula format is incorrect."
+  },
+  "cancel_reservation": {
+    "short": "Terminate an entire travel accommodation entry.",
+    "long": "reservation_id: The travel accommodation entry identifier.\n\nProvides: The modified travel accommodation entry.\n\nMay fail: When the travel accommodation entry cannot be located."
+  },
+  "get_reservation_details": {
+    "short": "Retrieve information about a travel accommodation entry.",
+    "long": "reservation_id: The travel accommodation entry identifier.\n\nProvides: The travel accommodation entry information.\n\nMay fail: When the travel accommodation entry cannot be located."
+  },
+  "get_user_details": {
+    "short": "Retrieve information about an individual, including their travel accommodation entries.",
+    "long": "user_id: The individual identifier.\n\nProvides: The individual information.\n\nMay fail: When the individual cannot be located."
+  },
+  "list_all_airports": {
+    "short": "Provides a collection of all accessible travel locations.",
+    "long": "Provides: A mapping structure from location codes to location information entities."
+  },
+  "search_direct_flight": {
+    "short": "Locate non-stop travel options between two locations on a particular date.",
+    "long": "origin: The starting location code.\ndestination: The ending location code.\ndate: The date of travel in standard format.\n\nProvides: The non-stop travel options between the locations on that date."
+  },
+  "search_onestop_flight": {
+    "short": "Locate single-connection travel options between two locations on a particular date.",
+    "long": "origin: The starting location code.\ndestination: The ending location code.\ndate: The date of travel in standard format.\n\nProvides: A collection of paired travel segment entities."
+  },
+  "send_certificate": {
+    "short": "Issue a credit document to an individual. Exercise caution!",
+    "long": "user_id: The identifier for the individual to receive the credit.\namount: The value of the credit document.\n\nProvides: A confirmation message about the credit issuance.\n\nMay fail: When the individual cannot be located."
+  },
+  "transfer_to_human_agents": {
+    "short": "Redirect the individual to a person representative, with an overview of their situation.\nOnly redirect when\n -  the individual specifically requests a person representative\n -  considering the guidelines and the accessible tools, their situation cannot be resolved.",
+    "long": "summary: An overview of the individual's situation.\n\nProvides: A confirmation message about the redirection."
+  },
+  "update_reservation_baggages": {
+    "short": "Modify the luggage details of a travel accommodation entry.",
+    "long": "reservation_id: The travel accommodation entry identifier.\ntotal_baggages: The modified complete count of luggage items in the entry.\nnonfree_baggages: The modified count of chargeable luggage items in the entry.\npayment_id: The financial transaction method identifier from individual profile.\n\nProvides: The modified travel accommodation entry.\n\nMay fail: When the travel accommodation entry cannot be located.\nMay fail: When the individual cannot be located.\nMay fail: When the financial transaction method cannot be located.\nMay fail: When the credit document cannot be applied for modification.\nMay fail: When the gift balance is insufficient."
+  },
+  "update_reservation_flights": {
+    "short": "Modify the travel segment details of a travel accommodation entry.",
+    "long": "reservation_id: The travel accommodation entry identifier.\ncabin: The seating area classification of the entry.\nflights: A collection of entities with details about each travel segment in the COMPLETE modified entry. Even unchanged segments must be present in the collection.\npayment_id: The financial transaction method identifier from individual profile.\n\nProvides: The modified travel accommodation entry.\n\nMay fail: When the travel accommodation entry cannot be located.\nMay fail: When the individual cannot be located.\nMay fail: When the financial transaction method cannot be located.\nMay fail: When the credit document cannot be applied for modification.\nMay fail: When the gift balance is insufficient."
+  },
+  "update_reservation_passengers": {
+    "short": "Modify the traveler details of a travel accommodation entry.",
+    "long": "reservation_id: The travel accommodation entry identifier.\npassengers: A collection of entities with details about each traveler.\n\nProvides: The modified travel accommodation entry.\n\nMay fail: When the travel accommodation entry cannot be located.\nMay fail: When the count of travelers is inconsistent."
+  },
+  "get_flight_status": {
+    "short": "Retrieve the condition of a travel segment.",
+    "long": "flight_number: The travel segment number.\ndate: The date of the travel segment.\n\nProvides: The condition of the travel segment.\n\nMay fail: When the travel segment cannot be located."
+  }
+}
