@@ -49,13 +49,25 @@ class ConsoleDisplay:
             f"[white]Max errors:[/] {config.max_errors}",
         ]
         
-        # Add vague percentage info for airline domain
+        # Add obfuscation info for airline domain
         if config.domain == "airline":
-            vague_pct = float(os.environ.get('AIRLINE_VAGUE_PERCENTAGE', '0.0'))
-            if vague_pct > 0:
-                header_lines.append(f"[white]Vague Tool Descriptions:[/] [yellow]{vague_pct*100:.0f}% of tools[/]")
+            docstrings_pct = float(os.environ.get('AIRLINE_VAGUE_DOCSTRINGS', '0.0'))
+            parameters_pct = float(os.environ.get('AIRLINE_VAGUE_PARAMETERS', '0.0'))
+            
+            if docstrings_pct == 0.0 and parameters_pct == 0.0:
+                header_lines.append(f"[white]Obfuscation Mode:[/] [green]Disabled[/]")
             else:
-                header_lines.append(f"[white]Vague Tool Descriptions:[/] [green]Disabled[/]")
+                obfuscation_parts = []
+                if docstrings_pct > 0.0:
+                    obfuscation_parts.append(f"Descriptions: {docstrings_pct*100:.0f}%")
+                if parameters_pct > 0.0:
+                    obfuscation_parts.append(f"Parameters: {parameters_pct*100:.0f}%")
+                
+                obfuscation_text = " | ".join(obfuscation_parts)
+                if docstrings_pct > 0.0 and parameters_pct > 0.0:
+                    header_lines.append(f"[white]Obfuscation Mode:[/] [red]{obfuscation_text}[/]")
+                else:
+                    header_lines.append(f"[white]Obfuscation Mode:[/] [yellow]{obfuscation_text}[/]")
         
         # Create content for each section
         header_content = Panel(
