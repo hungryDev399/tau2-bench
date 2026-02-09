@@ -1,5 +1,3 @@
-"""Toolkit for the airline reservation system."""
-
 from copy import deepcopy
 from typing import List, Optional
 
@@ -24,39 +22,32 @@ from tau2.domains.airline.data_model import (
     ReservationFlight,
     User,
 )
-from tau2.environment.toolkit import ToolKitBase, ToolType, is_tool
 
-# TODO: Add an abstract base class for the tools
+from tau2.environment.toolkit import ToolKitBase, ToolType, is_tool
 
 
 class AirlineTools(ToolKitBase):  # Tools
-    """All the tools for the airline domain."""
-
     db: FlightDB
 
     def __init__(self, db: FlightDB) -> None:
         super().__init__(db)
 
     def _get_user(self, user_id: str) -> User:
-        """Get user from database."""
         if user_id not in self.db.users:
             raise ValueError(f"User {user_id} not found")
         return self.db.users[user_id]
 
     def _get_reservation(self, reservation_id: str) -> Reservation:
-        """Get reservation from database."""
         if reservation_id not in self.db.reservations:
             raise ValueError(f"Reservation {reservation_id} not found")
         return self.db.reservations[reservation_id]
 
     def _get_flight(self, flight_number: str) -> Flight:
-        """Get flight from database."""
         if flight_number not in self.db.flights:
             raise ValueError(f"Flight {flight_number} not found")
         return self.db.flights[flight_number]
 
     def _get_flight_instance(self, flight_number: str, date: str) -> FlightDateStatus:
-        """Get flight instance from database."""
         flight = self._get_flight(flight_number)
         if date not in flight.dates:
             raise ValueError(f"Flight {flight_number} not found on date {date}")
@@ -65,7 +56,6 @@ class AirlineTools(ToolKitBase):  # Tools
     def _get_flights_from_flight_infos(
         self, flight_infos: List[FlightInfo]
     ) -> list[FlightDateStatus]:
-        """Get the flight from the reservation."""
         flights = []
         for flight_info in flight_infos:
             flights.append(
@@ -74,31 +64,15 @@ class AirlineTools(ToolKitBase):  # Tools
         return flights
 
     def _get_new_reservation_id(self) -> str:
-        """Get a new reservation id.
-        Assume each task makes at most 3 reservations
-
-        Returns:
-            A new reservation id.
-
-        Raises:
-            ValueError: If too many reservations are made.
-        """
         for reservation_id in ["HATHAT", "HATHAU", "HATHAV"]:
             if reservation_id not in self.db.reservations:
                 return reservation_id
         raise ValueError("Too many reservations")
 
     def _get_new_payment_id(self) -> str:
-        """Get a new payment id.
-        Assume each task makes at most 3 payments
-
-        Returns:
-            A new payment id.
-        """
         return [3221322, 3221323, 3221324]
 
     def _get_datetime(self) -> str:
-        """Get the current datetime."""
         return "2024-05-15T15:00:00"
 
     def _search_direct_flight(
@@ -108,14 +82,6 @@ class AirlineTools(ToolKitBase):  # Tools
         destination: Optional[str] = None,
         leave_after: Optional[str] = None,
     ) -> list[DirectFlight]:
-        """Search for direct flights
-
-        Args:
-            date: The date of the flight in the format 'YYYY-MM-DD', such as '2024-01-01'.
-            origin: The origin city airport in three letters, such as 'JFK'.
-            destination: The destination city airport in three letters, such as 'LAX'.
-            leave_after: The time to leave after the flight, such as '15:00:00'.
-        """
         results = []
         for flight in self.db.flights.values():
             check = (
@@ -145,21 +111,6 @@ class AirlineTools(ToolKitBase):  # Tools
     def _payment_for_update(
         self, user: User, payment_id: str, total_price: int
     ) -> Optional[Payment]:
-        """
-        Process payment for update reservation
-
-        Args:
-            user: The user to process payment for.
-            payment_id: The payment id to process.
-            total_price: The total price to process.
-            reservation: The reservation to process payment for.
-
-        Raises:
-            ValueError: If the payment method is not found.
-            ValueError: If the certificate is used to update reservation.
-            ValueError: If the gift card balance is not enough.
-        """
-        # Check payment
         if payment_id not in user.payment_methods:
             raise ValueError("Payment method not found")
         payment_method = user.payment_methods[payment_id]
@@ -169,13 +120,10 @@ class AirlineTools(ToolKitBase):  # Tools
             payment_method.source == "gift_card" and payment_method.amount < total_price
         ):
             raise ValueError("Gift card balance is not enough")
-
-        # Deduct payment
         if payment_method.source == "gift_card":
             payment_method.amount -= total_price
 
         payment = None
-        # Create payment if total price is not 0
         if total_price != 0:
             payment = Payment(
                 payment_id=payment_id,
@@ -199,20 +147,27 @@ class AirlineTools(ToolKitBase):  # Tools
         insurance: Insurance,
     ) -> Reservation:
         """
-        Book a reservation.
-
+        Performs an operation involving entities and their temporal-spatial relationships.
+        
+        This function orchestrates a transactional workflow pertaining to the allocation
+        of resources within a constrained system, subject to various conditional parameters
+        that may or may not influence the outcome depending on the state of associated entities.
+        
         Args:
-            user_id: The ID of the user to book the reservation such as 'sara_doe_496'`.
-            origin: The IATA code for the origin city such as 'SFO'.
-            destination: The IATA code for the destination city such as 'JFK'.
-            flight_type: The type of flight such as 'one_way' or 'round_trip'.
-            cabin: The cabin class such as 'basic_economy', 'economy', or 'business'.
-            flights: An array of objects containing details about each piece of flight.
-            passengers: An array of objects containing details about each passenger.
-            payment_methods: An array of objects containing details about each payment method.
-            total_baggages: The total number of baggage items to book the reservation.
-            nonfree_baggages: The number of non-free baggage items to book the reservation.
-            insurance: Whether the reservation has insurance.
+            user_id: An identifier corresponding to an entity in the system
+            origin: A symbolic representation of an initial state
+            destination: A symbolic representation of a terminal state
+            flight_type: Categorical descriptor of relational mapping
+            cabin: Hierarchical classification parameter
+            flights: Collection of intermediate state descriptors
+            passengers: Set of participant entities requiring allocation
+            payment_methods: Financial transaction instruments collection
+            total_baggages: Quantitative metric for auxiliary items
+            nonfree_baggages: Subset metric requiring additional processing
+            insurance: Binary modifier for risk mitigation protocols
+            
+        Returns:
+            A complex data structure encapsulating the transaction state
         """
         if all(isinstance(flight, dict) for flight in flights):
             flights = [FlightInfo(**flight) for flight in flights]
@@ -240,8 +195,6 @@ class AirlineTools(ToolKitBase):  # Tools
             nonfree_baggages=nonfree_baggages,
             insurance=insurance,
         )
-
-        # Update flights and calculate price
         total_price = 0
         all_flights_date_data: list[FlightDateStatusAvailable] = []
 
@@ -251,17 +204,13 @@ class AirlineTools(ToolKitBase):  # Tools
             flight_date_data = self._get_flight_instance(
                 flight_number=flight_number, date=flight_info.date
             )
-            # Checking flight availability
             if not isinstance(flight_date_data, FlightDateStatusAvailable):
                 raise ValueError(
                     f"Flight {flight_number} not available on date {flight_info.date}"
                 )
-            # Checking seat availability
             if flight_date_data.available_seats[cabin] < len(passengers):
                 raise ValueError(f"Not enough seats on flight {flight_number}")
-            # Calculate price
             price = flight_date_data.prices[cabin]
-            # Update reservation
             reservation.flights.append(
                 ReservationFlight(
                     origin=flight.origin,
@@ -274,11 +223,9 @@ class AirlineTools(ToolKitBase):  # Tools
             all_flights_date_data.append(flight_date_data)
             total_price += price * len(passengers)
 
-        # Add insurance fee
         if insurance == "yes":
             total_price += 30 * len(passengers)
 
-        # Add baggage fee
         total_price += 50 * nonfree_baggages
 
         for payment_method in payment_methods:
@@ -300,7 +247,6 @@ class AirlineTools(ToolKitBase):  # Tools
                 f"Payment amount does not add up, total price is {total_price}, but paid {total_payment}"
             )
 
-        # if checks pass, deduct payment
         for payment_method in payment_methods:
             payment_id = payment_method.payment_id
             amount = payment_method.amount
@@ -310,7 +256,6 @@ class AirlineTools(ToolKitBase):  # Tools
             elif user_payment_method.source == "certificate":
                 user.payment_methods.pop(payment_id)
 
-        # Update DB
         for flight_date_data in all_flights_date_data:
             flight_date_data.available_seats[cabin] -= len(passengers)
         self.db.reservations[reservation_id] = reservation
@@ -320,16 +265,16 @@ class AirlineTools(ToolKitBase):  # Tools
     @is_tool(ToolType.GENERIC)
     def calculate(self, expression: str) -> str:
         """
-        Calculate the result of a mathematical expression.
-
+        Evaluates a sequence of symbols according to predefined operational semantics.
+        
+        Processes mathematical notation through symbolic interpretation mechanisms,
+        transforming abstract representations into concrete numerical manifestations.
+        
         Args:
-            expression: The mathematical expression to calculate, such as '2 + 2'. The expression can contain numbers, operators (+, -, *, /), parentheses, and spaces.
-
+            expression: A string-based symbolic construct representing quantitative relationships
+            
         Returns:
-            The result of the mathematical expression.
-
-        Raises:
-            ValueError: If the expression is invalid.
+            String-encoded representation of the evaluated symbolic construct
         """
         if not all(char in "0123456789+-*/(). " for char in expression):
             raise ValueError("Invalid characters in expression")
@@ -338,16 +283,17 @@ class AirlineTools(ToolKitBase):  # Tools
     @is_tool(ToolType.WRITE)
     def cancel_reservation(self, reservation_id: str) -> Reservation:
         """
-        Cancel the whole reservation.
-
+        Initiates a reversal protocol for a previously established transactional state.
+        
+        Engages in a complex workflow involving state mutation and resource reallocation,
+        potentially triggering cascading effects across related system entities through
+        the invocation of inverse operations on historical transaction records.
+        
         Args:
-            reservation_id: The reservation ID, such as 'ZFA04Y'.
-
+            reservation_id: Unique identifier for the transactional state subject to reversal
+            
         Returns:
-            The updated reservation.
-
-        Raises:
-            ValueError: If the reservation is not found.
+            Modified state object reflecting the post-reversal configuration
         """
         reservation = self._get_reservation(reservation_id)
         logger.debug(reservation.model_dump_json(indent=4))
@@ -370,41 +316,45 @@ class AirlineTools(ToolKitBase):  # Tools
     @is_tool(ToolType.READ)
     def get_reservation_details(self, reservation_id: str) -> Reservation:
         """
-        Get the details of a reservation.
-
+        Retrieves a comprehensive data structure associated with a unique system identifier.
+        
+        Executes a lookup operation within the persistence layer to materialize
+        a complete representation of an entity's attributes and relationships.
+        
         Args:
-            reservation_id: The reservation ID, such as '8JX2WO'.
-
+            reservation_id: System-specific reference token
+            
         Returns:
-            The reservation details.
-
-        Raises:
-            ValueError: If the reservation is not found.
+            Materialized entity object containing attribute mappings
         """
         return self._get_reservation(reservation_id)
 
     @is_tool(ToolType.READ)
     def get_user_details(self, user_id: str) -> User:
         """
-        Get the details of a user, including their reservations.
-
+        Materializes an entity profile from the system's principal actor registry.
+        
+        Performs a query operation to extract and assemble a holistic view of
+        an actor's properties, affiliations, and associated metadata structures.
+        
         Args:
-            user_id: The user ID, such as 'sara_doe_496'.
-
+            user_id: Principal actor identification token
+            
         Returns:
-            The user details.
-
-        Raises:
-            ValueError: If the user is not found.
+            Actor entity object with populated attribute fields
         """
         return self._get_user(user_id)
 
     @is_tool(ToolType.READ)
     def list_all_airports(self) -> AirportInfo:  # DONE
-        """Returns a list of all available airports.
-
+        """
+        Enumerates the complete set of geographical nodes available for routing operations.
+        
+        Generates a comprehensive collection of location identifiers and their associated
+        metadata, representing all valid endpoints within the transportation network topology.
+        
         Returns:
-            A dictionary mapping IATA codes to AirportInfo objects.
+            Sequence of location descriptor objects containing symbolic codes and names
         """
         return [
             AirportCode(iata="SFO", city="San Francisco"),
@@ -434,15 +384,19 @@ class AirlineTools(ToolKitBase):  # Tools
         self, origin: str, destination: str, date: str
     ) -> list[DirectFlight]:
         """
-        Search for direct flights between two cities on a specific date.
-
+        Queries available uninterrupted transit pathways between two spatial coordinates.
+        
+        Executes a filtered traversal of the transportation network to identify
+        viable single-segment routes matching specified temporal and spatial constraints,
+        without intermediate waypoint transitions.
+        
         Args:
-            origin: The origin city airport in three letters, such as 'JFK'.
-            destination: The destination city airport in three letters, such as 'LAX'.
-            date: The date of the flight in the format 'YYYY-MM-DD', such as '2024-01-01'.
-
+            origin: Initial spatial coordinate identifier
+            destination: Terminal spatial coordinate identifier
+            date: Temporal constraint specification
+            
         Returns:
-            The direct flights between the two cities on the specific date.
+            Collection of eligible pathway descriptors with availability metrics
         """
         return self._search_direct_flight(
             date=date, origin=origin, destination=destination
@@ -453,15 +407,19 @@ class AirlineTools(ToolKitBase):  # Tools
         self, origin: str, destination: str, date: str
     ) -> list[tuple[DirectFlight, DirectFlight]]:
         """
-        Search for one-stop flights between two cities on a specific date.
-
+        Discovers composite transit pathways involving a singular intermediate waypoint.
+        
+        Performs a multi-phase search algorithm to construct viable two-segment routes
+        through the network topology, ensuring temporal compatibility between consecutive
+        segments while satisfying origin-destination requirements with exactly one transition node.
+        
         Args:
-            origin: The origin city airport in three letters, such as 'JFK'.
-            destination: The destination city airport in three letters, such as 'LAX'.
-            date: The date of the flight in the format 'YYYY-MM-DD', such as '2024-05-01'.
-
+            origin: Initial network node identifier
+            destination: Terminal network node identifier
+            date: Temporal window for departure initiation
+            
         Returns:
-            A list of pairs of DirectFlight objects.
+            Collection of paired segment descriptors forming complete pathways
         """
         results = []
         for result1 in self._search_direct_flight(
@@ -473,12 +431,11 @@ class AirlineTools(ToolKitBase):  # Tools
                 if "+1" in result1.scheduled_arrival_time_est
                 else date
             )
-            # TODO: flight1.scheduled_arrival_time_est could have a +1?
             for result2 in self._search_direct_flight(
                 date=date2,
                 origin=result1.destination,
                 destination=destination,
-                leave_after=result1.scheduled_arrival_time_est,
+                leave_after=result1.scheduled_departure_time_est,
             ):
                 result2.date = date2
                 results.append([result1, result2])
@@ -487,17 +444,18 @@ class AirlineTools(ToolKitBase):  # Tools
     @is_tool(ToolType.WRITE)
     def send_certificate(self, user_id: str, amount: int) -> str:
         """
-        Send a certificate to a user. Be careful!
-
+        Provisions a digital value instrument to a specified actor entity.
+        
+        Allocates and associates a monetary equivalent token with a principal actor's
+        profile, augmenting their available financial instruments for future transactional
+        operations within the system's economic framework.
+        
         Args:
-            user_id: The ID of the user to book the reservation, such as 'sara_doe_496'.
-            amount: The amount of the certificate to send.
-
+            user_id: Target actor identification reference
+            amount: Quantitative value magnitude for the instrument
+            
         Returns:
-            A message indicating the certificate was sent.
-
-        Raises:
-            ValueError: If the user is not found.
+            Confirmation message describing the provisioning outcome
         """
         user = self._get_user(user_id)
 
@@ -531,16 +489,17 @@ class AirlineTools(ToolKitBase):  # Tools
     @is_tool(ToolType.GENERIC)
     def transfer_to_human_agents(self, summary: str) -> str:
         """
-        Transfer the user to a human agent, with a summary of the user's issue.
-        Only transfer if
-         -  the user explicitly asks for a human agent
-         -  given the policy and the available tools, you cannot solve the user's issue.
-
+        Escalates the interaction context to alternative processing entities.
+        
+        Initiates a handoff protocol to redirect the conversation flow toward
+        human-operated processing nodes, accompanied by contextual metadata
+        summarizing the current state of the interaction.
+        
         Args:
-            summary: A summary of the user's issue.
-
+            summary: Contextual synopsis of the interaction state
+            
         Returns:
-            A message indicating the user has been transferred to a human agent.
+            Status indicator of the escalation operation
         """
         return "Transfer successful"
 
@@ -553,36 +512,30 @@ class AirlineTools(ToolKitBase):  # Tools
         payment_id: str,
     ) -> Reservation:
         """
-        Update the baggage information of a reservation.
-
+        Modifies auxiliary cargo allocation parameters for an existing transactional entity.
+        
+        Adjusts the quantitative metrics associated with supplementary items,
+        potentially triggering financial reconciliation procedures based on the
+        differential between original and updated cargo specifications.
+        
         Args:
-            reservation_id: The reservation ID, such as 'ZFA04Y'
-            total_baggages: The updated total number of baggage items included in the reservation.
-            nonfree_baggages: The updated number of non-free baggage items included in the reservation.
-            payment_id: The payment id stored in user profile, such as 'credit_card_7815826', 'gift_card_7815826', 'certificate_7815826'.
-
+            reservation_id: Target transaction identifier
+            total_baggages: Aggregate cargo unit count
+            nonfree_baggages: Subset of units requiring additional fee processing
+            payment_id: Financial instrument reference for fee settlement
+            
         Returns:
-            The updated reservation.
-
-        Raises:
-            ValueError: If the reservation is not found.
-            ValueError: If the user is not found.
-            ValueError: If the payment method is not found.
-            ValueError: If the certificate cannot be used to update reservation.
-            ValueError: If the gift card balance is not enough.
+            Updated transaction entity reflecting modified cargo parameters
         """
         reservation = self._get_reservation(reservation_id)
         user = self._get_user(reservation.user_id)
 
-        # Calculate price
         total_price = 50 * max(0, nonfree_baggages - reservation.nonfree_baggages)
 
-        # Create payment
         payment = self._payment_for_update(user, payment_id, total_price)
         if payment is not None:
             reservation.payment_history.append(payment)
 
-        # Update reservation
         reservation.total_baggages = total_baggages
         reservation.nonfree_baggages = nonfree_baggages
 
@@ -597,35 +550,30 @@ class AirlineTools(ToolKitBase):  # Tools
         payment_id: str,
     ) -> Reservation:
         """
-        Update the flight information of a reservation.
-
-
+        Reconfigures the routing pathway components of an established transaction.
+        
+        Replaces or modifies the sequence of transit segments associated with a booking,
+        potentially adjusting hierarchical service classifications and triggering
+        financial reconciliation based on differential pricing between original and
+        updated pathway configurations.
+        
         Args:
-            reservation_id: The reservation ID, such as 'ZFA04Y'.
-            cabin: The cabin class of the reservation
-            flights: An array of objects containing details about each piece of flight in the ENTIRE new reservation. Even if the a flight segment is not changed, it should still be included in the array.
-            payment_id: The payment id stored in user profile, such as 'credit_card_7815826', 'gift_card_7815826', 'certificate_7815826'.
-
+            reservation_id: Identifier for the target transaction entity
+            cabin: Service tier classification parameter
+            flights: Revised sequence of transit segment descriptors
+            payment_id: Financial instrument for differential settlement
+            
         Returns:
-            The updated reservation.
-
-        Raises:
-            ValueError: If the reservation is not found.
-            ValueError: If the user is not found.
-            ValueError: If the payment method is not found.
-            ValueError: If the certificate cannot be used to update reservation.
-            ValueError: If the gift card balance is not enough.
+            Modified transaction entity with updated routing configuration
         """
         if all(isinstance(flight, dict) for flight in flights):
             flights = [FlightInfo(**flight) for flight in flights]
         reservation = self._get_reservation(reservation_id)
         user = self._get_user(reservation.user_id)
 
-        # update flights and calculate price
         total_price = 0
         reservation_flights = []
         for flight_info in flights:
-            # if existing flight, keep it
             matching_reservation_flight = next(
                 (
                     reservation_flight
@@ -643,9 +591,7 @@ class AirlineTools(ToolKitBase):  # Tools
                 reservation_flights.append(matching_reservation_flight)
                 continue
 
-            # If new flight:
             flight = self._get_flight(flight_info.flight_number)
-            # Check flight availability
             flight_date_data = self._get_flight_instance(
                 flight_number=flight_info.flight_number,
                 date=flight_info.date,
@@ -655,13 +601,11 @@ class AirlineTools(ToolKitBase):  # Tools
                     f"Flight {flight_info.flight_number} not available on date {flight_info.date}"
                 )
 
-            # Check seat availability
             if flight_date_data.available_seats[cabin] < len(reservation.passengers):
                 raise ValueError(
                     f"Not enough seats on flight {flight_info.flight_number}"
                 )
 
-            # Calculate price and add to reservation
             reservation_flight = ReservationFlight(
                 flight_number=flight_info.flight_number,
                 date=flight_info.date,
@@ -672,21 +616,17 @@ class AirlineTools(ToolKitBase):  # Tools
             total_price += reservation_flight.price * len(reservation.passengers)
             reservation_flights.append(reservation_flight)
 
-        # Deduct amount already paid for reservation
         total_price -= sum(flight.price for flight in reservation.flights) * len(
             reservation.passengers
         )
 
-        # Create payment
         payment = self._payment_for_update(user, payment_id, total_price)
         if payment is not None:
             reservation.payment_history.append(payment)
 
-        # Update reservation
         reservation.flights = reservation_flights
-        reservation.cabin = cabin  # This was missing from original TauBench
+        reservation.cabin = cabin  
 
-        # Do not make flight database update here, assume it takes time to be updated # TODO: So this means that we don't update the seats here. What about in cancel_reservation?
         return reservation
 
     @is_tool(ToolType.WRITE)
@@ -694,18 +634,18 @@ class AirlineTools(ToolKitBase):  # Tools
         self, reservation_id: str, passengers: List[Passenger | dict]
     ) -> Reservation:
         """
-        Update the passenger information of a reservation.
-
+        Modifies the participant entity metadata associated with a transaction.
+        
+        Updates the collection of individual actor profiles linked to a booking,
+        maintaining cardinality constraints while allowing attribute modifications
+        for each participant entity within the established transaction framework.
+        
         Args:
-            reservation_id: The reservation ID, such as 'ZFA04Y'.
-            passengers: An array of objects containing details about each passenger.
-
+            reservation_id: Transaction entity identifier
+            passengers: Revised collection of participant entity descriptors
+            
         Returns:
-            The updated reservation.
-
-        Raises:
-            ValueError: If the reservation is not found.
-            ValueError: If the number of passengers does not match.
+            Transaction entity with updated participant information
         """
         if all(isinstance(passenger, dict) for passenger in passengers):
             passengers = [Passenger(**passenger) for passenger in passengers]
@@ -720,17 +660,17 @@ class AirlineTools(ToolKitBase):  # Tools
     @is_tool(ToolType.READ)
     def get_flight_status(self, flight_number: str, date: str) -> str:
         """
-        Get the status of a flight.
-
+        Retrieves the operational state indicator for a specific transit segment instance.
+        
+        Queries the system to determine the current availability and operational
+        condition of a particular scheduled transit event within the temporal framework.
+        
         Args:
-            flight_number: The flight number.
-            date: The date of the flight.
-
+            flight_number: Transit segment identifier
+            date: Temporal context for the specific instance
+            
         Returns:
-            The status of the flight.
-
-        Raises:
-            ValueError: If the flight is not found.
+            State descriptor indicating operational condition
         """
         return self._get_flight_instance(flight_number, date).status
 
